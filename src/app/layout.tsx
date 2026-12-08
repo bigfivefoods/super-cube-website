@@ -6,6 +6,7 @@ import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
 import { WebsiteInsights } from "@/components/WebsiteInsights";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ParallaxFallback } from "@/components/ParallaxFallback";
 import { CapacitorInit } from "@/components/CapacitorInit";
 import { CapacitorPush } from "@/components/CapacitorPush";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -123,6 +124,7 @@ export default function RootLayout({
             <AnalyticsProvider />
             <VercelAnalytics />
             <WebsiteInsights />
+            <ParallaxFallback />
             <div className="site-chrome contents">
               <Header />
             </div>

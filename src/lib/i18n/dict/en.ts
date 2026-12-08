@@ -322,6 +322,29 @@ const en = {
   "live.cohorts": "across {n} cohorts",
   "live.scale": "pre → post, 0–100 scale",
   "live.updated": "updated {date}",
+
+  // Header menus and footer groups (site-nav.ts), Learn breadcrumbs
+  "menu.startLearning": "Start learning",
+  "menu.evidence": "Evidence",
+  "menu.books": "Books",
+  "menu.schoolsSpeaking": "Schools & speaking",
+  "menu.coaches": "Coaches & facilitators",
+  "menu.whoWeAre": "Who we are",
+  "menu.newsInsights": "News & insights",
+  "menu.help": "Help & contact",
+  "menu.dashboard": "Learning dashboard",
+  "menu.courses": "Courses",
+  "menu.verify": "Verify a certificate",
+  "menu.coachTools": "Coach tools",
+  "menu.paperback": "Paperback on Amazon",
+  "menu.kindle": "Kindle e-book on Amazon",
+  "menu.aboutBook": "About the book",
+  "menu.freeBookRead": "Read the free book",
+  "footer.socialX": "Big Five Foods™ on X",
+  "footer.socialInstagram": "Big Five Foods™ on Instagram",
+  "footer.socialFacebook": "Big Five Foods™ on Facebook",
+  "bc.badge": "Digital badge",
+  "bc.certificate": "Certificate",
 } as const;
 
 export type I18nKey = keyof typeof en;

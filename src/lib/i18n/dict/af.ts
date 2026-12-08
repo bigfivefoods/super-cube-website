@@ -301,6 +301,29 @@ const af: Dict = {
   "live.cohorts": "oor {n} groepe",
   "live.scale": "voor → na, skaal van 0–100",
   "live.updated": "bygewerk {date}",
+
+  // Header menus and footer groups (site-nav.ts), Learn breadcrumbs
+  "menu.startLearning": "Begin leer",
+  "menu.evidence": "Bewyse",
+  "menu.books": "Boeke",
+  "menu.schoolsSpeaking": "Skole en toesprake",
+  "menu.coaches": "Afrigters en fasiliteerders",
+  "menu.whoWeAre": "Wie ons is",
+  "menu.newsInsights": "Nuus en insigte",
+  "menu.help": "Hulp en kontak",
+  "menu.dashboard": "Leerpaneelbord",
+  "menu.courses": "Kursusse",
+  "menu.verify": "Verifieer ’n sertifikaat",
+  "menu.coachTools": "Afrigtergereedskap",
+  "menu.paperback": "Sagteband op Amazon",
+  "menu.kindle": "Kindle-e-boek op Amazon",
+  "menu.aboutBook": "Oor die boek",
+  "menu.freeBookRead": "Lees die gratis boek",
+  "footer.socialX": "Big Five Foods™ op X",
+  "footer.socialInstagram": "Big Five Foods™ op Instagram",
+  "footer.socialFacebook": "Big Five Foods™ op Facebook",
+  "bc.badge": "Digitale kenteken",
+  "bc.certificate": "Sertifikaat",
 };
 
 export default af;

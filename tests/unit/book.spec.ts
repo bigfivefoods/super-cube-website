@@ -89,8 +89,9 @@ test("home section and footer link to the book; the PDF is marked English, /book
   expect(home.indexOf('data-testid="home-book"')).toBeGreaterThan(home.indexOf("{/* What it is */}"));
   const footer = read("src/components/Footer.tsx");
   expect(footer).toContain('{ href: "/book", label: "Free book", key: "footer.book" }');
-  expect(footer.indexOf('"/book"')).toBeGreaterThan(footer.indexOf('label: "Research & media"'));
-  expect(footer.indexOf('"/book"')).toBeLessThan(footer.indexOf('label: "Sign in"'));
+  // Footer: in the Books group (Research & books column), before the Company column.
+  expect(footer.indexOf('"/book"')).toBeGreaterThan(footer.indexOf('label: "Books"'));
+  expect(footer.indexOf('"/book"')).toBeLessThan(footer.indexOf('label: "Company"'));
 });
 
 test("new strings exist in all seven dictionaries; label in name; brand keeps ®", () => {

@@ -214,6 +214,30 @@ test.describe("Super-Cube smoke", () => {
     await expect(page.locator("#mobile-model").getByRole("link", { name: /^Spiritual/ })).toBeVisible();
   });
 
+  test("header menus: sub-sections, hover/keyboard, Books links to Amazon", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(base + "/research");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const name of ["Learn", "The Model", "Books", "Work with us", "Company"]) {
+      await expect(nav.getByRole("button", { name })).toHaveAttribute("aria-expanded", "false");
+    }
+    const books = nav.getByRole("button", { name: "Books" });
+    await books.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(books).toHaveAttribute("aria-expanded", "true");
+    const panel = page.locator("#menu-books");
+    await expect(panel.getByRole("heading", { name: "Leadership Is Learnable" })).toBeVisible();
+    await expect(panel.getByRole("link", { name: /Paperback on Amazon/ })).toHaveAttribute("href", "https://www.amazon.com/dp/1048361616");
+    await expect(panel.getByRole("link", { name: /Kindle e-book on Amazon/ })).toHaveAttribute("href", "https://www.amazon.com/dp/B0HMLR6QRP");
+    await expect(panel.getByRole("link", { name: "Read the free book" })).toHaveAttribute("href", "/book");
+    await page.keyboard.press("Escape");
+    await expect(books).toHaveAttribute("aria-expanded", "false");
+    await expect(books).toBeFocused();
+    // ArrowRight moves along the bar
+    await page.keyboard.press("ArrowRight");
+    await expect(nav.getByRole("button", { name: "Work with us" })).toBeFocused();
+  });
+
   test("breadcrumbs: labelled trail with JSON-LD, none on home", async ({ page }) => {
     await page.goto(base + "/constructs");
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
