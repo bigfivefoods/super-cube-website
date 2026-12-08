@@ -32,8 +32,9 @@ type FooterLink = {
   external?: boolean;
   /** Amazon: opens in a new tab. */
   newTab?: boolean;
-  /** Construct colour dot (six faces). */
-  dot?: string;
+  /** Construct colour (six faces). */
+  /** The face's icon image (six faces). */
+  icon?: string;
   /** A file (PDF): plain <a download>, never language-prefixed (the file is English). */
   file?: boolean;
 };
@@ -91,7 +92,7 @@ const footerColumns: FooterColumn[] = [
         href: `/constructs#${c.id}`,
         label: c.shortName,
         key: faceI18n[c.id],
-        dot: c.color,
+        icon: `/images/constructs/${c.id}-icon.png`,
       })),
     },
   ],
@@ -350,11 +351,17 @@ function GroupedNav({
                 ) : (
                   <Link {...to(l.href)} prefetch={false} className={linkClass}>
                     <span className="inline-flex items-center gap-1.5">
-                      {l.dot && (
-                        <span
+                      {l.icon && (
+                        // The face's own icon (as on the six-faces page), replacing the plain colour dot.
+                        <Image
+                          src={l.icon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          sizes="20px"
+                          className="h-5 w-5 shrink-0 object-contain"
+                          style={{ height: 20, width: 20 }}
                           aria-hidden
-                          className="h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={{ background: l.dot }}
                         />
                       )}
                       {label(l)}

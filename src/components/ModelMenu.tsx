@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useLocale } from "@/components/LocaleProvider";
 import { constructs, facePosition, type ConstructId } from "@/lib/content";
@@ -75,9 +76,15 @@ export function FaceList({ onNavigate, compact = false }: { onNavigate?: () => v
               compact ? "-mx-2 px-2 py-2" : "px-3 py-2"
             }`}
           >
-            <span
-              className="h-8 w-8 rounded-[0.6rem] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18),0_1px_2px_rgba(0,0,0,0.12)]"
-              style={{ background: f.color }}
+            {/* The face's own icon (the same art as the six-faces page), not a plain colour square. */}
+            <Image
+              src={`/images/constructs/${f.id}-icon.png`}
+              alt=""
+              width={36}
+              height={36}
+              sizes="36px"
+              className="h-9 w-9 object-contain"
+              style={{ height: 36, width: 36 }}
               aria-hidden
             />
             <span className="min-w-0">
