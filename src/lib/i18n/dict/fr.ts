@@ -295,6 +295,29 @@ const fr: Dict = {
   "live.cohorts": "répartis en {n} cohortes",
   "live.scale": "avant → après, échelle de 0 à 100",
   "live.updated": "mis à jour le {date}",
+
+  // Header menus and footer groups (site-nav.ts), Learn breadcrumbs
+  "menu.startLearning": "Commencer à apprendre",
+  "menu.evidence": "Preuves",
+  "menu.books": "Livres",
+  "menu.schoolsSpeaking": "Écoles et conférences",
+  "menu.coaches": "Coachs et animateurs",
+  "menu.whoWeAre": "Qui sommes-nous",
+  "menu.newsInsights": "Actualités et analyses",
+  "menu.help": "Aide et contact",
+  "menu.dashboard": "Tableau de bord d’apprentissage",
+  "menu.courses": "Cours",
+  "menu.verify": "Vérifier un certificat",
+  "menu.coachTools": "Outils du coach",
+  "menu.paperback": "Livre broché sur Amazon",
+  "menu.kindle": "Livre numérique Kindle sur Amazon",
+  "menu.aboutBook": "À propos du livre",
+  "menu.freeBookRead": "Lire le livre gratuit",
+  "footer.socialX": "Big Five Foods™ sur X",
+  "footer.socialInstagram": "Big Five Foods™ sur Instagram",
+  "footer.socialFacebook": "Big Five Foods™ sur Facebook",
+  "bc.badge": "Badge numérique",
+  "bc.certificate": "Certificat",
 };
 
 export default fr;

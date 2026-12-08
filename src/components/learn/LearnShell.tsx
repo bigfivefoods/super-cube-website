@@ -7,11 +7,15 @@ import { useOrgAdmin } from "@/lib/lms/use-org-admin";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { LearnCourseNav } from "@/components/learn/LearnCourseNav";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { useLocale } from "@/components/LocaleProvider";
+import { faceI18n } from "@/lib/i18n";
 import { useJourney } from "@/components/learn/JourneyProgress";
 import {
   getNavItem,
   isLearnNavActive,
   LEARN_JOURNAL_PRACTICE,
+  LEARN_PRIMARY_NAV,
   LEARN_SECONDARY_LINKS,
   ORG_LTI_LINK,
   ORG_RESULTS_LINK,
@@ -25,6 +29,35 @@ function isFocusPath(pathname: string): boolean {
     /^\/learn\/courses\/[^/]+\/[^/]+/.test(pathname) ||
     /^\/learn\/assessment\/(pre|post|mid|orientation)(\/|$)/.test(pathname)
   );
+}
+
+/**
+ * Learn's breadcrumb trail: Home › Learn › Courses › Face › Session. The leaf is the screen's own
+ * title (already in the page's language); screens without one use their Learn menu label.
+ */
+function useLearnCrumbs(pathname: string, title: string | undefined) {
+  const { t: tSite } = useLocale();
+  const { t } = useLmsT();
+  const crumbs: { href: string; label: string }[] = [
+    { href: "/", label: tSite("bc.home") },
+    { href: "/learn", label: tSite("nav.learn") },
+  ];
+  if (pathname === "/learn") return crumbs;
+  const course = pathname.match(/^\/learn\/courses(?:\/([^/]+))?(?:\/([^/]+))?/);
+  if (course) {
+    crumbs.push({ href: "/learn/courses", label: tSite("menu.courses") });
+    const face = course[1];
+    if (face) {
+      const key = faceI18n[face];
+      crumbs.push({ href: `/learn/courses/${face}`, label: key ? tSite(key) : title || face });
+      if (course[2] && title) crumbs.push({ href: pathname, label: title });
+    }
+    return crumbs;
+  }
+  const known = [...LEARN_PRIMARY_NAV, ...LEARN_SECONDARY_LINKS, ORG_RESULTS_LINK, ORG_LTI_LINK].find((l) => l.href === pathname);
+  const leaf = title || (known ? t(known.label) : null);
+  if (leaf) crumbs.push({ href: pathname, label: leaf });
+  return crumbs;
 }
 
 const SECTION_HEADER =
@@ -59,6 +92,7 @@ export function LearnShell({
   const uid = useId();
   const orgAdmin = useOrgAdmin();
   const focus = isFocusPath(pathname);
+  const crumbs = useLearnCrumbs(pathname, title);
   // Today already shows the pathway (next-action card + rail); welcome has its own single bar.
   const showPathway = Boolean(journey) && !hideJourneyRail && pathname !== "/learn";
 
@@ -93,6 +127,9 @@ export function LearnShell({
       <a href="#learn-content" className="skip-link">
         {t("Skip to page content")}
       </a>
+      <div className="container-site">
+        <Breadcrumbs inline crumbs={crumbs} />
+      </div>
       {hero}
 
       <div className="container-site grid min-w-0 gap-4 pb-8 pt-3 sm:gap-5 sm:pb-10 sm:pt-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 lg:pt-5 xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-10">

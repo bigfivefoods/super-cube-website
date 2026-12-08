@@ -295,6 +295,29 @@ const ar: Dict = {
   "live.cohorts": "عبر {n} دفعات",
   "live.scale": "قبل ← بعد، على مقياس من 0 إلى 100",
   "live.updated": "آخر تحديث {date}",
+
+  // Header menus and footer groups (site-nav.ts), Learn breadcrumbs
+  "menu.startLearning": "ابدأ التعلّم",
+  "menu.evidence": "الأدلة",
+  "menu.books": "الكتب",
+  "menu.schoolsSpeaking": "المدارس والمحاضرات",
+  "menu.coaches": "المدرّبون والميسّرون",
+  "menu.whoWeAre": "من نحن",
+  "menu.newsInsights": "الأخبار والمقالات",
+  "menu.help": "المساعدة والتواصل",
+  "menu.dashboard": "لوحة التعلّم",
+  "menu.courses": "الدورات",
+  "menu.verify": "التحقق من شهادة",
+  "menu.coachTools": "أدوات المدرّب",
+  "menu.paperback": "نسخة ورقية على Amazon",
+  "menu.kindle": "كتاب Kindle الإلكتروني على Amazon",
+  "menu.aboutBook": "عن الكتاب",
+  "menu.freeBookRead": "اقرأ الكتاب المجاني",
+  "footer.socialX": "Big Five Foods™ على X",
+  "footer.socialInstagram": "Big Five Foods™ على Instagram",
+  "footer.socialFacebook": "Big Five Foods™ على Facebook",
+  "bc.badge": "شارة رقمية",
+  "bc.certificate": "شهادة",
 };
 
 export default ar;

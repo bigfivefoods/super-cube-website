@@ -295,6 +295,29 @@ const pt: Dict = {
   "live.cohorts": "em {n} turmas",
   "live.scale": "antes → depois, escala de 0 a 100",
   "live.updated": "atualizado a {date}",
+
+  // Header menus and footer groups (site-nav.ts), Learn breadcrumbs
+  "menu.startLearning": "Comece a aprender",
+  "menu.evidence": "Evidências",
+  "menu.books": "Livros",
+  "menu.schoolsSpeaking": "Escolas e palestras",
+  "menu.coaches": "Coaches e facilitadores",
+  "menu.whoWeAre": "Quem somos",
+  "menu.newsInsights": "Notícias e artigos",
+  "menu.help": "Ajuda e contacto",
+  "menu.dashboard": "Painel de aprendizagem",
+  "menu.courses": "Cursos",
+  "menu.verify": "Verificar um certificado",
+  "menu.coachTools": "Ferramentas do coach",
+  "menu.paperback": "Livro de bolso na Amazon",
+  "menu.kindle": "E-book Kindle na Amazon",
+  "menu.aboutBook": "Sobre o livro",
+  "menu.freeBookRead": "Ler o livro gratuito",
+  "footer.socialX": "Big Five Foods™ no X",
+  "footer.socialInstagram": "Big Five Foods™ no Instagram",
+  "footer.socialFacebook": "Big Five Foods™ no Facebook",
+  "bc.badge": "Crachá digital",
+  "bc.certificate": "Certificado",
 };
 
 export default pt;

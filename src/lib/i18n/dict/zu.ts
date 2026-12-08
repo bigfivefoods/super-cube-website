@@ -304,6 +304,29 @@ const zu: Dict = {
   "live.cohorts": "emaqenjini angu-{n}",
   "live.scale": "ngaphambili → ngemuva, isilinganiso esingu-0–100",
   "live.updated": "kubuyekezwe ngo-{date}",
+
+  // Header menus and footer groups (site-nav.ts), Learn breadcrumbs
+  "menu.startLearning": "Qala ukufunda",
+  "menu.evidence": "Ubufakazi",
+  "menu.books": "Izincwadi",
+  "menu.schoolsSpeaking": "Izikole nezinkulumo",
+  "menu.coaches": "Abaqeqeshi nabagqugquzeli",
+  "menu.whoWeAre": "Singobani",
+  "menu.newsInsights": "Izindaba nokuqonda",
+  "menu.help": "Usizo noxhumana",
+  "menu.dashboard": "Ideshibhodi yokufunda",
+  "menu.courses": "Izifundo",
+  "menu.verify": "Qinisekisa isitifiketi",
+  "menu.coachTools": "Amathuluzi omqeqeshi",
+  "menu.paperback": "Incwadi ephepheni ku-Amazon",
+  "menu.kindle": "I-e-book ye-Kindle ku-Amazon",
+  "menu.aboutBook": "Mayelana nencwadi",
+  "menu.freeBookRead": "Funda incwadi yamahhala",
+  "footer.socialX": "Big Five Foods™ ku-X",
+  "footer.socialInstagram": "Big Five Foods™ ku-Instagram",
+  "footer.socialFacebook": "Big Five Foods™ ku-Facebook",
+  "bc.badge": "Ibheji yedijithali",
+  "bc.certificate": "Isitifiketi",
 };
 
 export default zu;

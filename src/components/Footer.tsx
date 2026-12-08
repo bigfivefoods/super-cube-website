@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { useLocale } from "@/components/LocaleProvider";
+import { amazonBuyUrl, kindleBuyUrl } from "@/lib/book";
 import { COMPANY_PROFILE } from "@/lib/company-profile";
 import { constructs, site } from "@/lib/content";
 import { faceI18n, isEnglishOnlyHref, mainNavI18n, moreLinkI18n, type I18nKey } from "@/lib/i18n";
@@ -16,9 +17,8 @@ import { faceI18n, isEnglishOnlyHref, mainNavI18n, moreLinkI18n, type I18nKey } 
  * → legal bar. Every internal href below is a live route on super-cube.me.
  */
 
-const sectionTitleClass = "text-sm font-semibold text-black dark:text-ink mb-4";
-
-const groupLabelClass = "text-xs font-medium text-[#737373] dark:text-muted mb-2";
+/** Grok catalogue footer: a small medium-weight heading over a short list. */
+const groupLabelClass = "text-[0.8125rem] font-medium text-black dark:text-ink mb-1.5";
 
 /** Links keep the site's 24px minimum target (.site-footer a), so list gaps are tightened to match BFG's rhythm. */
 const linkClass = "ft-link"; // globals.css: one short class for ~40 links on every page
@@ -30,110 +30,154 @@ type FooterLink = {
   key?: I18nKey;
   /** External site: plain <a>, opens in the same tab (same group of sites). */
   external?: boolean;
-  /** Construct colour dot (six faces). */
-  dot?: string;
+  /** Amazon: opens in a new tab. */
+  newTab?: boolean;
+  /** Construct colour (six faces). */
+  /** The face's icon image (six faces). */
+  icon?: string;
   /** A file (PDF): plain <a download>, never language-prefixed (the file is English). */
   file?: boolean;
 };
 type FooterGroup = { label: string; key?: I18nKey; links: FooterLink[] };
 
-/** Understand: what the model is and the proof behind it. */
-const understandLinks: FooterLink[] = [
-  { href: "/the-model", label: "The model" },
-  { href: "/constructs", label: "Six faces" },
-  { href: "/how", label: "How it works" },
-  { href: "/why-leadership", label: "Why leadership" },
-  { href: "/leadership-challenges", label: "Leadership challenges" },
-  { href: "/about", label: "About" },
-  { href: "/faq", label: "FAQ" },
-];
+/*
+ * Link columns, laid out like the learn.grok.com catalogue footer: five columns, each with two or
+ * three stacked groups (a small heading, then a short list), beside the Big Five Group brand column.
+ * Group names follow the header menus (src/lib/site-nav.ts), so the two always agree.
+ */
+type FooterColumn = FooterGroup[];
 
-/** Work with us: one link per next step. */
-const workLinks: FooterLink[] = [
-  { href: "/organisations", label: "Organisations" },
-  { href: "/schools", label: "Schools" },
-  { href: "/speaking", label: "Speaking" },
-  { href: "/pilot-pack", label: "Pilot pack" },
-  { href: "/pricing#pilot", label: "Book a pilot" },
-  { href: "/contact", label: "Contact" },
-];
+const paperbackUrl = amazonBuyUrl();
+const kindleUrl = kindleBuyUrl();
 
-/** Programmes, grouped (the BFG "Pillars" column). */
-const programmeGroups: FooterGroup[] = [
-  {
-    label: "Learn",
-    key: "footer.groupLearn",
-    links: [
-      { href: "/what", label: "Programmes" },
-      { href: "/pricing", label: "Pricing" },
-      { href: "/learn/start", label: "Learn" },
-      { href: "/sample-report", label: "Sample report" },
-    ],
-  },
-  {
-    label: "Practice",
-    key: "footer.practice",
-    links: [
-      { href: "/practices", label: "Practices" },
-      { href: "/team", label: "Team cube" },
-      { href: "/facilitator", label: "Facilitator kit" },
-      { href: "/certify", label: "Certification" },
-      { href: "/community", label: "Community" },
-    ],
-  },
-  {
-    label: "Six faces",
-    key: "footer.sixFaces",
-    links: constructs.map((c) => ({
-      href: `/constructs#${c.id}`,
-      label: c.shortName,
-      key: faceI18n[c.id],
-      dot: c.color,
-    })),
-  },
+const footerColumns: FooterColumn[] = [
+  [
+    {
+      label: "Learn",
+      key: "nav.learn",
+      links: [
+        { href: "/learn/start", label: "Free baseline assessment", key: "model.assessment" },
+        { href: "/learn", label: "Learning dashboard", key: "menu.dashboard" },
+        { href: "/learn/courses", label: "Courses", key: "menu.courses" },
+        { href: "/what", label: "Individuals", key: "nav.individuals" },
+        { href: "/programs", label: "Programmes", key: "nav.programmes" },
+        { href: "/pricing", label: "Pricing" },
+      ],
+    },
+    {
+      label: "Account",
+      key: "footer.account",
+      links: [
+        { href: "/login", label: "Sign in" },
+        { href: "/signup", label: "Create account", key: "footer.createAccount" },
+        { href: "/verify", label: "Verify a certificate", key: "menu.verify" },
+      ],
+    },
+  ],
+  [
+    {
+      label: "The Model",
+      key: "nav.theModel",
+      links: [
+        { href: "/the-model", label: "The model" },
+        { href: "/how", label: "How it works" },
+        { href: "/practices", label: "Practices" },
+        { href: "/sample-report", label: "Sample report" },
+      ],
+    },
+    {
+      label: "Six faces",
+      key: "footer.sixFaces",
+      links: constructs.map((c) => ({
+        href: `/constructs#${c.id}`,
+        label: c.shortName,
+        key: faceI18n[c.id],
+        icon: `/images/constructs/${c.id}-icon.png`,
+      })),
+    },
+  ],
+  [
+    {
+      label: "Work with us",
+      key: "footer.workWithUs",
+      links: [
+        { href: "/organisations", label: "Organisations" },
+        { href: "/pilot-pack", label: "Pilot pack" },
+        { href: "/pricing#pilot", label: "Book a pilot" },
+        { href: "/team", label: "Team cube" },
+        { href: "/certify", label: "Certification" },
+        { href: "/community", label: "Community" },
+      ],
+    },
+    {
+      label: "Schools & speaking",
+      key: "menu.schoolsSpeaking",
+      links: [
+        { href: "/schools", label: "Schools" },
+        { href: "/speaking", label: "Speaking" },
+        { href: "/media", label: "Media kit" },
+        { href: "/facilitator", label: "Facilitator kit" },
+        { href: "/learn/coach", label: "Coach tools", key: "menu.coachTools" },
+      ],
+    },
+  ],
+  [
+    {
+      label: "Research & media",
+      key: "footer.groupRead",
+      links: [
+        { href: "/research", label: "Research" },
+        { href: "/impact", label: "Impact" },
+        { href: "/why-leadership", label: "Why leadership" },
+        { href: "/leadership-challenges", label: "Leadership challenges" },
+        { href: "/insights", label: "Insights" },
+        { href: "/news", label: "News", key: "nav.news" },
+      ],
+    },
+    {
+      label: "Books",
+      key: "menu.books",
+      links: [
+        ...(paperbackUrl ? [{ href: paperbackUrl, label: "Paperback on Amazon", key: "menu.paperback" as I18nKey, external: true, newTab: true }] : []),
+        ...(kindleUrl ? [{ href: kindleUrl, label: "Kindle e-book on Amazon", key: "menu.kindle" as I18nKey, external: true, newTab: true }] : []),
+        { href: "/book", label: "Free book", key: "footer.book" },
+        { href: COMPANY_PROFILE.href, label: "Company profile (PDF)", key: "footer.companyProfile", file: true },
+      ],
+    },
+  ],
+  [
+    {
+      label: "Company",
+      key: "footer.company",
+      links: [
+        { href: "/about", label: "About" },
+        { href: "/faq", label: "FAQ" },
+        { href: "/contact", label: "Contact" },
+      ],
+    },
+    {
+      // Brand names: never translated. The same Platforms list as the bigfivegroup.africa footer.
+      label: "Big Five Group",
+      links: [
+        { href: "https://bigfivegroup.africa", label: "Big Five Group™", external: true },
+        { href: "https://bigfivegroup.africa/leadership", label: "Big Five Learn", external: true },
+        { href: "https://www.supplieradvisor.com", label: "SupplierAdvisor®", external: true },
+        { href: "https://bigfivegroup.africa/connect#case-study-schooladvisor", label: "SchoolAdvisor®", external: true },
+      ],
+    },
+    {
+      label: "Legal",
+      key: "footer.legal",
+      links: [
+        { href: "/privacy", label: "Privacy", key: "footer.privacy" },
+        { href: "/terms", label: "Terms", key: "footer.terms" },
+        // The PAIA manual is the Group's (same legal entity), on bigfivegroup.africa.
+        { href: "https://bigfivegroup.africa/paia", label: "PAIA", key: "footer.paia", external: true },
+        { href: "/accessibility", label: "Accessibility", key: "footer.accessibility" },
+      ],
+    },
+  ],
 ];
-
-/** Resources, grouped (the BFG "Resources" column). */
-const resourceGroups: FooterGroup[] = [
-  {
-    label: "Research & media",
-    key: "footer.groupRead",
-    links: [
-      { href: "/research", label: "Research" },
-      { href: "/impact", label: "Impact" },
-      { href: "/insights", label: "Insights" },
-      { href: "/news", label: "News", key: "nav.news" },
-      { href: "/book", label: "Free book", key: "footer.book" },
-      { href: "/media", label: "Media kit" },
-      { href: COMPANY_PROFILE.href, label: "Company profile (PDF)", key: "footer.companyProfile", file: true },
-    ],
-  },
-  {
-    label: "Account",
-    key: "footer.account",
-    links: [
-      { href: "/login", label: "Sign in" },
-      { href: "/signup", label: "Create account", key: "footer.createAccount" },
-    ],
-  },
-  {
-    // Brand names: never translated.
-    label: "Big Five Group",
-    links: [
-      { href: "https://bigfivegroup.africa", label: "Big Five Group™", external: true },
-      { href: "https://bigfivegroup.africa/leadership", label: "Big Five Learn", external: true },
-      { href: "https://www.supplieradvisor.com", label: "SupplierAdvisor®", external: true },
-    ],
-  },
-];
-
-const legalLinks = [
-  { href: "/privacy", key: "footer.privacy" },
-  { href: "/terms", key: "footer.terms" },
-  // The PAIA manual is the Group's (same legal entity), on bigfivegroup.africa.
-  { href: "https://bigfivegroup.africa/paia", key: "footer.paia", external: true },
-  { href: "/accessibility", key: "footer.accessibility" },
-] as const satisfies readonly { href: string; key: I18nKey; external?: boolean }[];
 
 /** Legal entity, as in the bigfivegroup.africa footer (app/lib/contact.ts there). */
 const LEGAL_ENTITY = "Big Five Foods (Pty) Ltd";
@@ -145,6 +189,10 @@ const WHATSAPP_URL =
   "https://wa.me/27825814215?text=Hello%20Super-Cube%C2%AE%2C%20I%27d%20like%20to%20enquire%20about%3A%20";
 
 const socialLinks = [
+  // Same accounts and order as the bigfivegroup.africa footer, then Dr Muller's research profile.
+  { href: "https://x.com/bigfivefoods", key: "footer.socialX", icon: XIcon },
+  { href: "https://www.instagram.com/bigfivefoods/", key: "footer.socialInstagram", icon: InstagramIcon },
+  { href: "https://www.facebook.com/p/Big-Five-Foods-61573499355123/", key: "footer.socialFacebook", icon: FacebookIcon },
   {
     href: "https://za.linkedin.com/in/craigmuller",
     key: "footer.socialLinkedIn",
@@ -156,6 +204,32 @@ const socialLinks = [
     icon: ResearchGateIcon,
   },
 ] as const satisfies readonly { href: string; key: I18nKey; icon: () => ReactNode }[];
+
+function XIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-[1.3rem] w-[1.3rem]" fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="2" width="20" height="20" rx="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <path d="M17.5 6.5h.01" />
+    </svg>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6" fill="currentColor">
+      <path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07" />
+    </svg>
+  );
+}
 
 function LinkedInIcon() {
   return (
@@ -224,15 +298,6 @@ function CurrentYear() {
   return <span suppressHydrationWarning>{year ?? new Date().getFullYear()}</span>;
 }
 
-function FooterNav({ title, children }: { title: ReactNode; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <div className={sectionTitleClass}>{title}</div>
-      {children}
-    </div>
-  );
-}
-
 type TFn = (key: I18nKey) => string;
 type LabelFn = (l: FooterLink) => string;
 /** Internal href in the page's language, plus hrefLang="en" when that page stays English. */
@@ -242,18 +307,6 @@ function linkLabel(l: FooterLink, t: TFn) {
   if (l.key) return t(l.key);
   const fromMap = mainNavI18n[l.href] || moreLinkI18n[l.href];
   return fromMap ? t(fromMap) : l.label;
-}
-
-function SimpleNav({ links, label, to }: { links: FooterLink[]; label: LabelFn; to: HrefFn }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      {links.map((l) => (
-        <Link prefetch={false} key={l.href} {...to(l.href)} className={linkClass}>
-          {label(l)}
-        </Link>
-      ))}
-    </div>
-  );
 }
 
 function GroupedNav({
@@ -273,32 +326,42 @@ function GroupedNav({
   fileLang?: string;
 }) {
   return (
-    <nav className="space-y-4 sm:space-y-5" aria-label={ariaLabel}>
+    <nav className="space-y-7" aria-label={ariaLabel}>
       {groups.map((group) => (
         <div key={group.label}>
           <div className={groupLabelClass}>{group.key ? t(group.key) : group.label}</div>
-          <ul className="space-y-0.5 sm:space-y-1">
+          <ul className="space-y-0.5">
             {group.links.map((l) => (
               <li key={l.href}>
                 {l.file ? (
                   <a href={l.href} download hrefLang={fileLang} className={linkClass}>
-                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">{label(l)}</span>
+                    <span className="inline-flex items-center gap-1.5">{label(l)}</span>
                   </a>
                 ) : l.external ? (
-                  <a href={l.href} className={linkClass}>
+                  <a href={l.href} className={linkClass} {...(l.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                     {/* Brand names read left to right (with their mark after) in every language */}
-                    <span className="whitespace-nowrap" dir="ltr">
-                      {l.label}
-                    </span>
+                    {l.key ? (
+                      <span>{t(l.key)}</span>
+                    ) : (
+                      <span className="whitespace-nowrap" dir="ltr">
+                        {l.label}
+                      </span>
+                    )}
                   </a>
                 ) : (
                   <Link {...to(l.href)} prefetch={false} className={linkClass}>
-                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                      {l.dot && (
-                        <span
+                    <span className="inline-flex items-center gap-1.5">
+                      {l.icon && (
+                        // The face's own icon (as on the six-faces page), replacing the plain colour dot.
+                        <Image
+                          src={l.icon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          sizes="20px"
+                          className="h-5 w-5 shrink-0 object-contain"
+                          style={{ height: 20, width: 20 }}
                           aria-hidden
-                          className="h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={{ background: l.dot }}
                         />
                       )}
                       {label(l)}
@@ -324,8 +387,8 @@ export function Footer() {
     <footer className="site-footer bg-[#f3f4f6] text-black dark:bg-surface dark:text-ink">
       <div className="max-w-7xl 2xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="rounded-[28px] border border-black/[0.06] bg-white px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:border-line dark:bg-elevated">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-            <div className="lg:col-span-4 min-w-0">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+            <div className="lg:col-span-3 min-w-0">
               <Link
                 href={L("/")}
                 prefetch={false}
@@ -399,29 +462,19 @@ export function Footer() {
               </div>
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6 lg:gap-10">
-              {/* One "Explore" landmark for both lists (headings are visual) */}
-              <nav className="min-w-0 space-y-8" aria-label={t("nav.group.explore")}>
-                <FooterNav title={t("footer.understand")}>
-                  <SimpleNav links={understandLinks} label={label} to={to} />
-                </FooterNav>
-                <FooterNav title={t("footer.workWithUs")}>
-                  <SimpleNav links={workLinks} label={label} to={to} />
-                </FooterNav>
-              </nav>
-              <FooterNav title={t("footer.programmes")}>
-                <GroupedNav groups={programmeGroups} ariaLabel={t("footer.programmes")} label={label} t={t} to={to} />
-              </FooterNav>
-              <FooterNav title={t("footer.resources")}>
+            {/* Grok-catalogue grid: five columns of stacked groups (3 on tablets, 2 on phones). */}
+            <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-x-6 gap-y-9">
+              {footerColumns.map((groups) => (
                 <GroupedNav
-                  groups={resourceGroups}
-                  ariaLabel={t("footer.resources")}
+                  key={groups[0]!.label}
+                  groups={groups}
+                  ariaLabel={groups[0]!.key ? t(groups[0]!.key) : groups[0]!.label}
                   label={label}
                   t={t}
                   to={to}
                   fileLang={locale === "en" ? undefined : "en"}
                 />
-              </FooterNav>
+              ))}
             </div>
           </div>
 
@@ -434,19 +487,6 @@ export function Footer() {
                 {t("footer.operatedBy")} <span dir="ltr">{LEGAL_ENTITY_LINE}</span> · {REGISTERED_ADDRESS}
               </p>
             </div>
-            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label={t("footer.legal")}>
-              {legalLinks.map((l) =>
-                "external" in l ? (
-                  <a key={l.href} href={l.href} className="underline underline-offset-2 hover:text-black dark:hover:text-ink">
-                    {t(l.key)}
-                  </a>
-                ) : (
-                  <Link key={l.href} {...to(l.href)} prefetch={false} className="underline underline-offset-2 hover:text-black dark:hover:text-ink">
-                    {t(l.key)}
-                  </Link>
-                ),
-              )}
-            </nav>
           </div>
         </div>
       </div>

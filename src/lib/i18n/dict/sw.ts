@@ -294,6 +294,29 @@ const sw: Dict = {
   "live.cohorts": "katika vikundi {n}",
   "live.scale": "kabla → baada, kipimo cha 0–100",
   "live.updated": "imesasishwa {date}",
+
+  // Header menus and footer groups (site-nav.ts), Learn breadcrumbs
+  "menu.startLearning": "Anza kujifunza",
+  "menu.evidence": "Ushahidi",
+  "menu.books": "Vitabu",
+  "menu.schoolsSpeaking": "Shule na mihadhara",
+  "menu.coaches": "Makocha na wawezeshaji",
+  "menu.whoWeAre": "Sisi ni nani",
+  "menu.newsInsights": "Habari na makala",
+  "menu.help": "Msaada na mawasiliano",
+  "menu.dashboard": "Dashibodi ya kujifunza",
+  "menu.courses": "Kozi",
+  "menu.verify": "Thibitisha cheti",
+  "menu.coachTools": "Zana za kocha",
+  "menu.paperback": "Jalada laini kwenye Amazon",
+  "menu.kindle": "Kitabu pepe cha Kindle kwenye Amazon",
+  "menu.aboutBook": "Kuhusu kitabu",
+  "menu.freeBookRead": "Soma kitabu cha bure",
+  "footer.socialX": "Big Five Foods™ kwenye X",
+  "footer.socialInstagram": "Big Five Foods™ kwenye Instagram",
+  "footer.socialFacebook": "Big Five Foods™ kwenye Facebook",
+  "bc.badge": "Beji ya kidijitali",
+  "bc.certificate": "Cheti",
 };
 
 export default sw;

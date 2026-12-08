@@ -57,6 +57,7 @@ export const routeLabels: Record<string, RouteLabel> = {
   "/terms": { label: "Terms", i18n: "footer.terms" },
   "/accessibility": { label: "Accessibility", i18n: "footer.accessibility" },
   "/signup": { label: "Create account", i18n: "footer.createAccount" },
+  "/verify": { label: "Certificate verification", i18n: "bc.verify" },
   "/newsletter/unsubscribe": { label: "Unsubscribe", i18n: "bc.unsubscribe" },
   "/newsletter/confirm": { label: "Confirm subscription" },
 };
@@ -90,7 +91,10 @@ function resolve(path: string, leafLabel?: string): RouteLabel | null {
     return post ? { label: post.title, parent: "/insights" } : null;
   }
   if (/^\/verify\/[^/]+$/.test(path)) {
-    return { label: "Certificate verification", i18n: "bc.verify" };
+    return { label: "Certificate", i18n: "bc.certificate", parent: "/verify" };
+  }
+  if (/^\/badges\/[^/]+$/.test(path)) {
+    return { label: "Digital badge", i18n: "bc.badge" };
   }
   return null;
 }

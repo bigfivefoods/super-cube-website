@@ -5,17 +5,11 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BrandWordmark } from "@/components/BrandLogo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLocale } from "@/components/LocaleProvider";
-import { MobileModelSection, ModelMegaMenu } from "@/components/ModelMenu";
+import { MobileMenuSections, SiteMenuBar } from "@/components/SiteMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useTheme } from "@/components/ThemeProvider";
-import { audienceNav, menuMoreNav, modelMenuFoldedHrefs } from "@/lib/content";
 import { isDarkHeroPath, lightHeroPaths } from "@/lib/hero-media";
-import { isEnglishOnlyHref, mainNavI18n, moreLinkI18n, type I18nKey } from "@/lib/i18n";
-
-function linkActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
+import { isEnglishOnlyHref } from "@/lib/i18n";
 
 /**
  * Hero lists name exact pages. (A prefix match made /insights/[slug], a plain
@@ -24,15 +18,6 @@ function linkActive(pathname: string, href: string) {
 function matchesPath(pathname: string, paths: readonly string[]) {
   return paths.includes(pathname);
 }
-
-/** Pages that live under "The Model" in the top bar. */
-const modelPaths = ["/the-model", "/constructs", ...modelMenuFoldedHrefs];
-
-/** Desktop bar: Research is folded into The Model menu (see content.ts). */
-const desktopNav = audienceNav.filter((item) => !modelMenuFoldedHrefs.includes(item.href));
-
-/** Mobile "More" list: the model pages now sit in The Model section. */
-const mobileMoreNav = menuMoreNav.filter((item) => item.href !== "/the-model" && item.href !== "/constructs");
 
 /** Has this device started the Learn journey? (Kept tiny: the header is on every page.) */
 function readStarted(): boolean {
@@ -64,19 +49,10 @@ function useLearnStarted(): boolean {
   return useSyncExternalStore(subscribeStarted, readStarted, () => false);
 }
 
-function Chevron() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden className="opacity-40">
-      <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 /**
- * Site header (Phase 3).
- * Audience-first IA: Individuals · Organisations · Schools · Speaking ·
- * Research · Pricing, with one primary CTA (Start free baseline).
- * Transparent over dark photo heroes, frosted glass once scrolled.
+ * Site header. Menus in the style of the learn.grok.com catalogue: Learn · The Model · Books ·
+ * Work with us · Company, each with sub-sections (src/lib/site-nav.ts), then Pricing, with one
+ * primary CTA (Start free baseline). Transparent over dark photo heroes, frosted glass once scrolled.
  */
 export function Header() {
   // basePath: the English path behind /fr/… etc., so heroes and active links match in every language.
@@ -86,7 +62,6 @@ export function Header() {
   const { resolvedDark } = useTheme();
   const [open, setOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
-  const [mobileModelOpen, setMobileModelOpen] = useState(false);
   // The mobile sheet's links are only rendered once it has been opened (it starts hidden), so every
   // page's HTML doesn't carry a second copy of the navigation. The footer links the same pages.
   const [sheetMounted, setSheetMounted] = useState(false);
@@ -121,7 +96,6 @@ export function Header() {
     setMenuPath(pathname);
     setOpen(false);
     setModelOpen(false);
-    setMobileModelOpen(false);
   }
 
   useEffect(() => {
@@ -145,11 +119,6 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  function label(href: string, fallback: string, key?: string) {
-    const k = (key as I18nKey | undefined) || mainNavI18n[href] || moreLinkI18n[href];
-    return k ? t(k) : fallback;
-  }
-
   // When the menu is open the header must be solid with no backdrop-filter:
   // a backdrop-filter would become the containing block for the fixed sheet.
   const surface = open || modelOpen
@@ -162,16 +131,13 @@ export function Header() {
         ? "border-white/10 bg-black/75 backdrop-blur-xl backdrop-saturate-150"
         : "border-line bg-paper/80 backdrop-blur-xl backdrop-saturate-150";
 
+  // Grok-catalogue style: quiet pill items (13px, regular), a soft fill on hover and when open.
   const linkCls = (active: boolean) =>
-    `relative inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 text-[0.8125rem] font-medium tracking-tight transition-colors ${
+    `sc-menu__link relative inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 text-[0.8125rem] tracking-tight transition-colors ${
       onDark
-        ? active
-          ? "text-white"
-          : "text-white/70 hover:text-white"
-        : active
-          ? "text-ink"
-          : "text-slate hover:text-ink"
-    } ${active ? "after:absolute after:inset-x-2.5 after:-bottom-0.5 after:h-px after:bg-current" : ""}`;
+        ? `aria-expanded:bg-white/15 hover:bg-white/10 ${active ? "text-white" : "text-white/75 hover:text-white"}`
+        : `aria-expanded:bg-surface hover:bg-surface ${active ? "text-ink" : "text-slate hover:text-ink"}`
+    } ${active ? "font-semibold" : "font-normal"}`;
 
   return (
     <header
@@ -186,32 +152,7 @@ export function Header() {
         />
 
         <nav className={`hidden items-center self-stretch ${inLearn ? "" : "lg:flex"}`} aria-label={t("nav.main")}>
-          <ModelMegaMenu
-            open={modelOpen}
-            onOpenChange={setModelOpen}
-            active={modelPaths.some((p) => linkActive(pathname, p))}
-            buttonClassName={linkCls(modelPaths.some((p) => linkActive(pathname, p)))}
-          />
-          {desktopNav.map((item) => (
-            <Link
-              key={item.href}
-              href={L(item.href)}
-              hrefLang={enLang(item.href)}
-              className={linkCls(linkActive(pathname, item.href))}
-              aria-current={linkActive(pathname, item.href) ? "page" : undefined}
-            >
-              {label(item.href, item.label, item.i18n)}
-            </Link>
-          ))}
-          {/* News joins the bar from 1280px; below that the bar keeps six items on one line (menu + footer link it). */}
-          <Link
-            href={L("/news")}
-            hrefLang={enLang("/news")}
-            className={`${linkCls(linkActive(pathname, "/news"))} max-xl:hidden`}
-            aria-current={linkActive(pathname, "/news") ? "page" : undefined}
-          >
-            {t("nav.news")}
-          </Link>
+          <SiteMenuBar linkClassName={linkCls} onAnyOpenChange={setModelOpen} />
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -285,55 +226,15 @@ export function Header() {
       >
         {sheetMounted && (
         <nav className="container-site flex min-h-full flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2" aria-label={t("nav.menu")}>
-          <ul className="divide-y divide-line">
-            <li>
-              <MobileModelSection
-                expanded={mobileModelOpen}
-                onToggle={() => setMobileModelOpen((v) => !v)}
-                onNavigate={() => setOpen(false)}
-              />
-            </li>
-            {audienceNav.map((item) => {
-              const active = linkActive(pathname, item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={L(item.href)}
-                    hrefLang={enLang(item.href)}
-                    aria-current={active ? "page" : undefined}
-                    className="flex min-h-14 items-center justify-between text-[1.375rem] font-semibold tracking-[-0.02em] text-ink"
-                  >
-                    {label(item.href, item.label, item.i18n)}
-                    <Chevron />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <MobileMenuSections onNavigate={() => setOpen(false)} />
 
-          <p className="eyebrow mt-8">{t("nav.moreLinks")}</p>
-          <ul className="mt-3 grid grid-cols-2 gap-x-4">
-            {mobileMoreNav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={L(item.href)}
-                  hrefLang={enLang(item.href)}
-                  className="flex min-h-11 items-center text-[0.9375rem] font-medium tracking-tight text-slate hover:text-ink"
-                >
-                  {label(item.href, item.label)}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                href="/login"
-                hrefLang={enLang("/login")}
-                className="flex min-h-11 items-center text-[0.9375rem] font-medium tracking-tight text-slate hover:text-ink"
-              >
-                {t("nav.signIn")}
-              </Link>
-            </li>
-          </ul>
+          <Link
+            href="/login"
+            hrefLang={enLang("/login")}
+            className="mt-6 flex min-h-11 items-center text-[0.9375rem] font-medium tracking-tight text-slate hover:text-ink"
+          >
+            {t("nav.signIn")}
+          </Link>
 
           <div className="mt-8 border-t border-line pt-5">
             <LanguageSwitcher variant="list" onChoose={() => setOpen(false)} />
