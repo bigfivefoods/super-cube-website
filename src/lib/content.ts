@@ -552,6 +552,11 @@ export type Publication = {
   authors: string;
   year: number;
   doi: string;
+  /**
+   * The article on the journal's own site, over https. Both doi.org links redirect to
+   * plain-http journal addresses that no longer answer, so this is the working way in.
+   */
+  journalUrl: string;
   pdf: string;
   abstract: string;
 };
@@ -567,6 +572,7 @@ export const publications: Publication[] = [
     authors: "Muller, C. R. & Pelser, T. G.",
     year: 2022,
     doi: "https://doi.org/10.4102/sajems.v25i1.4303",
+    journalUrl: "https://sajems.org/index.php/sajems/article/view/4303",
     pdf: "/research/sajems-2022-super-cube-african-fmcg.pdf",
     abstract:
       "Proposes Super-Cube® as a six-construct leadership skills development model for African FMCG business-networks, grounded in mixed-methods validation.",
@@ -580,6 +586,7 @@ export const publications: Publication[] = [
     authors: "Muller, C. R. & Pelser, T. G.",
     year: 2022,
     doi: "https://doi.org/10.35683/jcm21092.154",
+    journalUrl: "https://journals.co.za/doi/10.35683/jcm21092.154",
     pdf: "/research/jcm-2022-leadership-skills-model.pdf",
     abstract:
       "Case-study account of applying and validating the leadership skills development model within an African FMCG business network.",
