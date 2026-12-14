@@ -12,7 +12,6 @@ import { COMPANY_PROFILE } from "@/lib/company-profile";
 import { constructs } from "@/lib/content";
 import { COURSE_PRICE_USD, COURSE_PRICE_ZAR } from "@/lib/programmes";
 import { SEAT_PACKS, formatSeatPackPrice } from "@/lib/seat-packs";
-import { EnglishOnly } from "@/components/EnglishOnly";
 import { DEFAULT_LOCALE, faceI18n, isEnglishOnlyHref, localizedPath, translate, type Locale } from "@/lib/i18n";
 import { DICTS } from "@/lib/i18n/dictionaries";
 import { around, fill } from "@/lib/i18n/pages/format";
@@ -465,9 +464,8 @@ export function HomeLanding({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
 
       <LatestNews locale={locale} />
 
-      <EnglishOnly note={locale === DEFAULT_LOCALE ? null : s.testimonialsNote}>
-        <TestimonialsStrip />
-      </EnglishOnly>
+      {/* Headings in the page language; only the quotes themselves stay in their original English. */}
+      <TestimonialsStrip locale={locale} />
 
       {/* Final CTA */}
       <section className="section-pad">
