@@ -33,6 +33,11 @@ export function peekDict(locale: Locale): Dict | undefined {
     const { DICTS } = require("./dictionaries") as typeof import("./dictionaries");
     return DICTS[locale];
   }
+  const pre = (window as Window & { __SC_LOCALE_DATA__?: { locale?: string; dict?: Dict } }).__SC_LOCALE_DATA__;
+  if (pre?.locale === locale && pre.dict) {
+    cache[locale] = pre.dict;
+    return cache[locale];
+  }
   const el = document.getElementById(LOCALE_DATA_ID);
   if (el?.dataset.locale === locale && el.textContent) {
     try {
@@ -54,6 +59,33 @@ export async function loadDict(locale: Locale): Promise<Dict> {
   return mod.default;
 }
 
+/**
+ * Client-side navigation into a translated page (e.g. the language switcher): the page's
+ * /locale-data script does not run again, so fetch that language's strings and remember them.
+ */
+const pending = new Map<string, Promise<void>>();
+
+function ensureLocaleData(locale: Locale) {
+  if (locale === "en" || peekDict(locale) || pending.has(locale)) return;
+  const p = fetch(`/locale-data/${locale}`)
+    .then((r) => (r.ok ? r.text() : ""))
+    .then((code) => {
+      const t = code.trim();
+      const prefix = "window.__SC_LOCALE_DATA__=";
+      if (!t.startsWith(prefix)) return;
+      const data = JSON.parse(t.slice(prefix.length).replace(/;$/, "")) as { locale?: string; dict?: Dict };
+      if (data.locale === locale && data.dict && !cache[locale]) cache[locale] = data.dict;
+    })
+    .catch(() => undefined)
+    .finally(() => pending.delete(locale));
+  pending.set(locale, p);
+}
+
+/** Starts fetching a language's strings ahead of a possible switch (language menu hover/focus). */
+export function preloadLocaleData(locale: Locale) {
+  if (typeof window !== "undefined") ensureLocaleData(locale);
+}
+
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
@@ -64,6 +96,13 @@ export function useDict(locale: Locale): Dict {
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const dict = peekDict(locale);
   useIsoLayoutEffect(() => {
+    if (!dict && locale !== "en") {
+      ensureLocaleData(locale);
+      const p = pending.get(locale);
+      if (p) {
+        void p.then(() => peekDict(locale) && rerender());
+      }
+    }
     if (dict) return;
     if (peekDict(locale)) {
       rerender();
