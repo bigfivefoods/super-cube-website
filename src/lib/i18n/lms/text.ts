@@ -420,7 +420,7 @@ export function installServerLmsMessages(maps: Record<string, LmsCatalogue>) {
   (globalThis as Record<string, unknown>)[LMS_MESSAGES_GLOBAL] = maps;
 }
 
-let clientCache: { locale: string; map: LmsCatalogue } | null = null;
+let clientCache: { locale: string; map: LmsCatalogue; partial?: boolean } | null = null;
 
 function serverCatalogue(locale: PrefixedLocale): LmsCatalogue {
   const maps = (globalThis as Record<string, unknown>)[LMS_MESSAGES_GLOBAL] as
@@ -429,19 +429,64 @@ function serverCatalogue(locale: PrefixedLocale): LmsCatalogue {
   return maps?.[locale] ?? {};
 }
 
+type PreloadedLms = { locale?: string; map?: LmsCatalogue };
+
+function preloadedCatalogue(locale: PrefixedLocale): LmsCatalogue | undefined {
+  const pre = (window as unknown as { __SC_LMS_LOCALE__?: PreloadedLms }).__SC_LMS_LOCALE__;
+  return pre?.locale === locale && pre.map ? pre.map : undefined;
+}
+
+const lmsPending = new Map<string, Promise<void>>();
+
+/**
+ * Client-side navigation onto a catalogue screen: its /lms-data script does not run again,
+ * so fetch the language's catalogue once and remember it.
+ */
+export const LMS_CATALOGUE_EVENT = "sc-lms-catalogue";
+
+export function ensureLmsCatalogue(locale: string): Promise<void> | undefined {
+  if (typeof window === "undefined" || !isPrefixedLocale(locale)) return undefined;
+  if (preloadedCatalogue(locale) || lmsPending.has(locale)) return lmsPending.get(locale);
+  const p = fetch(`/lms-data/${locale}`)
+    .then((r) => (r.ok ? r.text() : ""))
+    .then((code) => {
+      const t = code.trim();
+      const prefix = "window.__SC_LMS_LOCALE__=";
+      if (!t.startsWith(prefix)) return;
+      const data = JSON.parse(t.slice(prefix.length).replace(/;$/, "")) as PreloadedLms;
+      if (data.locale === locale && data.map) {
+        (window as unknown as { __SC_LMS_LOCALE__?: PreloadedLms }).__SC_LMS_LOCALE__ = { locale, map: data.map };
+        if (clientCache?.locale === locale && clientCache.partial) clientCache = { locale, map: data.map };
+        window.dispatchEvent(new Event(LMS_CATALOGUE_EVENT));
+      }
+    })
+    .catch(() => undefined)
+    .finally(() => lmsPending.delete(locale));
+  lmsPending.set(locale, p);
+  return p;
+}
+
 function clientCatalogue(locale: PrefixedLocale): LmsCatalogue {
-  if (clientCache?.locale === locale) return clientCache.map;
+  if (clientCache?.locale === locale && !clientCache.partial) return clientCache.map;
   if (typeof document === "undefined") return {};
+  const pre = preloadedCatalogue(locale);
+  if (pre) {
+    clientCache = { locale, map: pre };
+    return pre;
+  }
   const el = document.getElementById(LMS_LOCALE_DATA_ID);
   if (el?.getAttribute("data-locale") === locale && el.textContent) {
     try {
       const map = JSON.parse(el.textContent) as LmsCatalogue;
-      clientCache = { locale, map };
+      clientCache = { locale, map, partial: true };
       return map;
     } catch {
-      clientCache = { locale, map: {} };
+      clientCache = { locale, map: {}, partial: true };
     }
   }
+  if (clientCache?.locale === locale) return clientCache.map;
+  // Catalogue screen reached by client-side navigation: load the full catalogue for next renders.
+  void ensureLmsCatalogue(locale);
   return {};
 }
 
