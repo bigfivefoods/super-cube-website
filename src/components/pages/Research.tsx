@@ -146,6 +146,14 @@ export async function ResearchView({ locale = DEFAULT_LOCALE }: { locale?: Local
                   >
                     {t("View DOI")}
                   </a>
+                  <a
+                    href={pub.journalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-elevated px-5 text-sm font-semibold text-ink hover:border-black/25 hover:bg-black/[0.02] dark:hover:border-white/25 dark:hover:bg-white/[0.04]"
+                  >
+                    {t("View on journal site")}
+                  </a>
                 </div>
               </article>
             ))}
@@ -385,6 +393,14 @@ export async function ResearchView({ locale = DEFAULT_LOCALE }: { locale?: Local
                     className="inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-elevated px-5 text-sm font-semibold text-ink hover:border-black/25 hover:bg-black/[0.02] dark:hover:border-white/25 dark:hover:bg-white/[0.04]"
                   >
                     {t("View DOI")}
+                  </a>
+                  <a
+                    href={pub.journalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-elevated px-5 text-sm font-semibold text-ink hover:border-black/25 hover:bg-black/[0.02] dark:hover:border-white/25 dark:hover:bg-white/[0.04]"
+                  >
+                    {t("View on journal site")}
                   </a>
                 </div>
               </li>
