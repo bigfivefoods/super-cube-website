@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { constructs } from "@/lib/content";
 import { learnMetadata } from "@/lib/i18n/lms/meta";
+import { JsonLd } from "@/components/JsonLd";
+import { constructCourseJsonLd } from "@/lib/structured-data";
 
 export async function generateMetadata({
   params,
@@ -29,5 +31,11 @@ export default async function Layout({
 }) {
   const { constructId } = await params;
   if (!constructs.some((x) => x.id === constructId)) notFound();
-  return children;
+  const data = constructCourseJsonLd(constructId);
+  return (
+    <>
+      {data ? <JsonLd data={data} /> : null}
+      {children}
+    </>
+  );
 }

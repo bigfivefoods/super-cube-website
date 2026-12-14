@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { learnMetadata } from "@/lib/i18n/lms/meta";
+import { JsonLd } from "@/components/JsonLd";
+import { courseListJsonLd } from "@/lib/structured-data";
 
 const META = {
   title: "Construct courses",
@@ -18,5 +20,10 @@ export async function generateMetadata({
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <JsonLd data={courseListJsonLd()} />
+      {children}
+    </>
+  );
 }

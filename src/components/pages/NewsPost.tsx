@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { JsonLd } from "@/components/JsonLd";
+import { paidBookJsonLd } from "@/components/book/PaidBook";
+import { BOOK } from "@/lib/book";
+import { absoluteUrl } from "@/lib/seo";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { NewsArticle } from "@/components/news/NewsArticle";
 import { NewsCard } from "@/components/news/NewsCard";
@@ -8,6 +12,24 @@ import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { pageI18n } from "@/lib/i18n/pages/t";
 import { newsArticleJsonLd } from "@/lib/news/seo";
 import { getPublishedNews, listPublishedNews } from "@/lib/news/store";
+
+/** News posts about a book also carry the book's schema.org Book data (same as /book). */
+const BOOK_POSTS: Record<string, () => Record<string, unknown>> = {
+  "leadership-is-learnable-new-book": () => paidBookJsonLd() as Record<string, unknown>,
+  "free-super-cube-leadership-book": () => ({
+    "@context": "https://schema.org",
+    "@type": "Book",
+    name: BOOK.title,
+    alternativeHeadline: BOOK.subtitle,
+    author: { "@type": "Person", name: BOOK.author, url: absoluteUrl("/about") },
+    publisher: { "@type": "Organization", name: "Big Five Group", url: "https://bigfivegroup.africa" },
+    bookFormat: "https://schema.org/EBook",
+    inLanguage: "en",
+    numberOfPages: BOOK.pages,
+    isAccessibleForFree: true,
+    url: absoluteUrl(BOOK.page),
+  }),
+};
 
 /** One news post, in `locale` (English when omitted). */
 export async function NewsPostView({ slug, locale = DEFAULT_LOCALE }: { slug: string; locale?: Locale }) {
@@ -23,6 +45,7 @@ export async function NewsPostView({ slug, locale = DEFAULT_LOCALE }: { slug: st
     <>
       <Breadcrumbs leafLabel={t(post.title)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
+      {BOOK_POSTS[post.slug] ? <JsonLd data={BOOK_POSTS[post.slug]()} /> : null}
       <NewsArticle post={post} locale={locale} />
 
       <section className="section-pad border-t border-line bg-surface" aria-label={t("Newsletter")}>
