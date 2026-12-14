@@ -31,8 +31,9 @@ test.describe("languages", () => {
       await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(8);
       await expect(page.locator("h1")).not.toHaveText("Leadership is learnable—and we prove it.");
       await expect(page.locator("main")).toContainText("Super-Cube®");
-      // Testimonials stay in the original English, marked as such.
-      await expect(page.locator("[data-english-only] [lang=en]").first()).toBeAttached();
+      // The testimonial headings are in the page language; the quotes themselves stay in the
+      // original English, marked lang="en" (the section is no longer wrapped in EnglishOnly).
+      await expect(page.locator('main [lang="en"][dir="ltr"]').first()).toBeAttached();
       await page.goto(`/${l}/pricing`);
       await expect(page.locator("html")).toHaveAttribute("lang", l);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/${l}/pricing$`));
