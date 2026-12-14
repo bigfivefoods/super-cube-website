@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocale } from "@/components/LocaleProvider";
+import { preloadLocaleData } from "@/lib/i18n/client";
 import {
   LOCALES,
   LOCALE_COOKIE,
@@ -100,6 +101,11 @@ export function LanguageSwitcher({
     setOpen(false);
   }
 
+  // Warm the other languages' strings so a client-side switch shows the new language at once.
+  const warm = () => {
+    for (const l of LOCALES) preloadLocaleData(l);
+  };
+
   const choose = (l: Locale) => {
     rememberLocale(l);
     setOpen(false);
@@ -169,6 +175,8 @@ export function LanguageSwitcher({
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
+        onPointerEnter={warm}
+        onFocus={warm}
         aria-expanded={open}
         aria-controls={listId}
         aria-label={`${locale.toUpperCase()}, ${t("lang.label")}: ${LOCALE_NATIVE_NAMES[locale]}`}
