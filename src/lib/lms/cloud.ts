@@ -159,7 +159,7 @@ export function submitAttempt(
   phase: "pre" | "mid" | "post",
   programmeId: ProgrammeId,
   responses: ResponseMap,
-  meta: { seed?: number; durationMs?: number; locale?: string; instrument?: string; honesty?: number; attention?: number } = {},
+  meta: { seed?: number; durationMs?: number; locale?: string; instrument?: string; honesty?: number; attention?: number; startTicket?: string } = {},
 ) {
   return call<{ ok: true; attempt: ServerAttemptView }>("/api/lms/attempts", {
     method: "POST",

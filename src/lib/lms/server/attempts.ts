@@ -98,6 +98,8 @@ export async function recordAttempt(
     parsed: ParsedAttempt;
     source: "live" | "claimed_device";
     createdAt?: string;
+    /** Server-side timing check (attempt-timing.ts), stored in meta */
+    timing?: { status: string; serverElapsedMs: number | null; serverTooFast: boolean };
   },
 ) {
   const { items, responses, attentionValue, honestyValue, version, seed, durationMs, flags, locale } = opts.parsed;
@@ -112,6 +114,13 @@ export async function recordAttempt(
     duration_ms: durationMs,
     attention: attentionValue,
     item_order: order,
+    ...(opts.timing
+      ? {
+          timing_check: opts.timing.status,
+          server_elapsed_ms: opts.timing.serverElapsedMs,
+          server_too_fast: opts.timing.serverTooFast,
+        }
+      : {}),
     ...(version === "v2" ? { instrument_version: "v2", honesty: honestyValue } : {}),
     ...(locale ? { locale } : {}),
   };
