@@ -18,6 +18,9 @@ const sharedSecurityHeaders = [
 const securityHeaders = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   ...sharedSecurityHeaders,
+  // Isolate this site's browsing context from other origins' windows, while
+  // still allowing payment or sign-in popups to talk back.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   ...cspHeaders(),
 ];
 

@@ -30,6 +30,8 @@ const PUBLIC_LEARN_PREFIXES = [
   "/learn/progress",
   // Corporate LMS guide is readable before sign-in. Registration stays gated.
   "/learn/org/lti/guide",
+  // Security and console preview is read-only and reads no learner data.
+  "/learn/preview/security",
 ];
 const PUBLIC_LEARN_SECTIONS = ["/learn/pulse", "/learn/programmes", "/learn/courses"];
 const PUBLIC_LEARN_EXACT = [
