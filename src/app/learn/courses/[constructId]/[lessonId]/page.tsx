@@ -228,7 +228,8 @@ export default function LessonPlayerPage() {
               Face {faceIndex + 1} of {constructs.length}
             </span>
           </div>
-          <ol className="mt-2.5 flex flex-wrap gap-1" aria-label={t("The six faces")}>
+          {/* Phones: the face chips are hidden so the lesson itself starts near the top (UX pass). */}
+          <ol className="mt-2.5 hidden flex-wrap gap-1 sm:flex" aria-label={t("The six faces")}>
             {constructs.map((c, i) => {
               const here = c.id === constructId;
               return (
@@ -249,7 +250,18 @@ export default function LessonPlayerPage() {
           <p className="mt-2.5 text-[0.9375rem] font-medium leading-snug text-ink">
             {data.lesson.outcome}
           </p>
-          <div className="mt-2.5 flex gap-1" aria-hidden="true">
+          <div
+            className="mt-2.5 flex gap-1"
+            role="progressbar"
+            aria-label={t("Progress")}
+            aria-valuemin={0}
+            aria-valuemax={data.course.lessons.length}
+            aria-valuenow={data.course.lessons.filter((l) => state.lessonProgress[l.id] === "completed").length}
+            aria-valuetext={fill("{done} of {total} steps done", {
+              done: data.course.lessons.filter((l) => state.lessonProgress[l.id] === "completed").length,
+              total: data.course.lessons.length,
+            })}
+          >
             {data.course.lessons.map((l, i) => (
               <span
                 key={l.id}
