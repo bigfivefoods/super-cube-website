@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/JsonLd";
+import { personJsonLd } from "@/lib/structured-data";
 import Link from "next/link";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { pageI18n } from "@/lib/i18n/pages/t";
@@ -67,6 +69,7 @@ export async function AboutView({ locale = DEFAULT_LOCALE }: { locale?: Locale }
   const { t, L } = await pageI18n(locale);
   return (
     <>
+      <JsonLd data={personJsonLd()} />
       <PageHero t={t}
         theme="about"
         eyebrow={t("About Super-Cube®")}
