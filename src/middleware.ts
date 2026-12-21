@@ -30,6 +30,8 @@ const PUBLIC_LEARN_PREFIXES = [
   "/learn/progress",
   // Corporate LMS guide is readable before sign-in. Registration stays gated.
   "/learn/org/lti/guide",
+  // Cohort scheduling preview shows labelled example data only; no cohort data is read.
+  "/learn/preview/cohorts",
 ];
 const PUBLIC_LEARN_SECTIONS = ["/learn/pulse", "/learn/programmes", "/learn/courses"];
 const PUBLIC_LEARN_EXACT = [
