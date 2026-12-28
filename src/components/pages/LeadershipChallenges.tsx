@@ -1,7 +1,5 @@
-import Image from "next/image";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { pageI18n } from "@/lib/i18n/pages/t";
-import Link from "next/link";
 import { Button, CTABanner, PageHero, SectionHeading } from "@/components/ui";
 import { constructs } from "@/lib/content";
 import {
@@ -14,6 +12,8 @@ import {
 import { sdgGoals } from "@/lib/sdgs";
 import type { PageMetaInput } from "@/lib/seo";
 import { faceInkStyle } from "@/lib/contrast";
+import { staticMarkup } from "@/lib/static-markup";
+import { StaticButton, StaticLink } from "@/components/pages/static-links";
 
 /** English page metadata (title and description are translated per language by localePageMeta). */
 export const META = {
@@ -59,6 +59,11 @@ export async function LeadershipChallengesView({ locale = DEFAULT_LOCALE }: { lo
           {t("Why leadership")}
         </Button>
       </PageHero>
+
+      {/* Everything below the hero is sent as HTML once; the RSC payload carries it as one string. */}
+      <div
+        className="contents"
+        dangerouslySetInnerHTML={{ __html: await staticMarkup(<>
 
       {/* SOFI evidence band */}
       <section className="section-pad border-b border-line bg-surface">
@@ -133,12 +138,12 @@ export async function LeadershipChallengesView({ locale = DEFAULT_LOCALE }: { lo
             {t(leadershipChallengeThesis)}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button href={L("/the-model")} variant="primary">
+            <StaticButton href={L("/the-model")} variant="primary">
               {t("Explore the model")}
-            </Button>
-            <Button href={L("/constructs")} variant="ghost">
+            </StaticButton>
+            <StaticButton href={L("/constructs")} variant="ghost">
               {t("Six faces")}
-            </Button>
+            </StaticButton>
           </div>
         </div>
       </section>
@@ -170,11 +175,17 @@ export async function LeadershipChallengesView({ locale = DEFAULT_LOCALE }: { lo
                     >
                       <div className="lc-icon">
                         {/* Fixed 120px icon: width/height give a 1x/2x srcset instead of every breakpoint. */}
-                        <Image
-                          src={goal.icon}
+                        {/* Fixed 120px icon: small pre-sized AVIF files (1x/2x) with short URLs, instead of
+                            the long /_next/image srcset repeated 17 times in the HTML. Same picture, same alt. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={`/images/sdgs/icons/goal-${String(goal.id).padStart(2, "0")}-240.avif`}
+                          srcSet={`/images/sdgs/icons/goal-${String(goal.id).padStart(2, "0")}-128.avif 1x, /images/sdgs/icons/goal-${String(goal.id).padStart(2, "0")}-240.avif 2x`}
                           alt={`SDG ${goal.id}: ${goal.short}`}
                           width={120}
                           height={120}
+                          loading="lazy"
+                          decoding="async"
                           className="lc-img"
                         />
                       </div>
@@ -281,7 +292,7 @@ export async function LeadershipChallengesView({ locale = DEFAULT_LOCALE }: { lo
 
           <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {constructs.map((c) => (
-              <Link
+              <StaticLink
                 key={c.id}
                 href={L("/constructs")}
                 className="flex items-start gap-3 sc-card p-4 transition hover:border-line-strong"
@@ -300,20 +311,20 @@ export async function LeadershipChallengesView({ locale = DEFAULT_LOCALE }: { lo
                     {t(c.tagline)}
                   </p>
                 </div>
-              </Link>
+              </StaticLink>
             ))}
           </div>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <Button href={L("/the-model")} variant="primary">
+            <StaticButton href={L("/the-model")} variant="primary">
               {t("The Super-Cube® model")}
-            </Button>
-            <Button href={L("/constructs")} variant="ghost">
+            </StaticButton>
+            <StaticButton href={L("/constructs")} variant="ghost">
               {t("Explore six faces")}
-            </Button>
-            <Button href={L("/why-leadership")} variant="ghost">
+            </StaticButton>
+            <StaticButton href={L("/why-leadership")} variant="ghost">
               {t("Why leadership for SDGs")}
-            </Button>
+            </StaticButton>
           </div>
         </div>
       </section>
@@ -343,30 +354,33 @@ export async function LeadershipChallengesView({ locale = DEFAULT_LOCALE }: { lo
           </p>
           <p className="mt-3 text-xs text-muted">
             {t("Also see")}{" "}
-            <Link
+            <StaticLink
               href={L("/why-leadership")}
               className="text-ink underline-offset-2 hover:underline"
             >
               {t("Why leadership")}
-            </Link>
+            </StaticLink>
             ,{" "}
-            <Link
+            <StaticLink
               href={L("/research")}
               className="text-ink underline-offset-2 hover:underline"
             >
               {t("research")}
-            </Link>
+            </StaticLink>
             {t(", and")}{" "}
-            <Link
+            <StaticLink
               href={L("/the-model")}
               className="text-ink underline-offset-2 hover:underline"
             >
               {t("the model")}
-            </Link>
+            </StaticLink>
             .
           </p>
         </div>
       </section>
+
+      </>) }}
+      />
 
       <CTABanner t={t} L={L} />
     </>

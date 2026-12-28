@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { pageI18n } from "@/lib/i18n/pages/t";
-import Link from "next/link";
 import { Button, CTABanner, PageHero, SectionHeading } from "@/components/ui";
 import { constructs } from "@/lib/content";
 import {
@@ -14,6 +13,8 @@ import {
 
 import type { PageMetaInput } from "@/lib/seo";
 import { faceInkStyle } from "@/lib/contrast";
+import { staticMarkup } from "@/lib/static-markup";
+import { StaticButton, StaticLink } from "@/components/pages/static-links";
 
 /** English page metadata (title and description are translated per language by localePageMeta). */
 export const META = {
@@ -74,6 +75,11 @@ export async function WhyLeadershipView({ locale = DEFAULT_LOCALE }: { locale?: 
         </Button>
       </PageHero>
 
+      {/* Everything below the hero is sent as HTML once; the RSC payload carries it as one string. */}
+      <div
+        className="contents"
+        dangerouslySetInnerHTML={{ __html: await staticMarkup(<>
+
       {/* Opening argument */}
       <section className="section-pad border-b border-line bg-bg">
         <div className="container-site grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
@@ -93,12 +99,12 @@ export async function WhyLeadershipView({ locale = DEFAULT_LOCALE }: { locale?: 
             </p>
             <p className="text-sm text-muted">
               {t("Below: the latest global picture on SDG progress, the 17 Goals, and why leadership capacity is central to closing the gap.")}{" "}
-              <Link
+              <StaticLink
                 href={L("/leadership-challenges")}
                 className="font-medium text-ink underline-offset-2 hover:underline"
               >
                 {t("See leadership challenges →")}
-              </Link>
+              </StaticLink>
             </p>
           </div>
         </div>
@@ -172,11 +178,17 @@ export async function WhyLeadershipView({ locale = DEFAULT_LOCALE }: { locale?: 
               <article key={goal.id} className="group sc-card wl-card">
                 {/* Official UN SDG icon. Fixed 180px: 1x/2x srcset, not every breakpoint. */}
                 <div className="wl-icon">
-                  <Image
-                    src={goal.icon}
+                  {/* Small pre-sized AVIF files with short URLs, instead of the long /_next/image
+                      srcset repeated 17 times in the HTML. Same picture, same alt. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/images/sdgs/icons/goal-${String(goal.id).padStart(2, "0")}-384.avif`}
+                    srcSet={`/images/sdgs/icons/goal-${String(goal.id).padStart(2, "0")}-256.avif 1x, /images/sdgs/icons/goal-${String(goal.id).padStart(2, "0")}-384.avif 2x`}
                     alt={`SDG ${goal.id}: ${goal.short}`}
                     width={180}
                     height={180}
+                    loading="lazy"
+                    decoding="async"
                     className="wl-img"
                   />
                 </div>
@@ -311,15 +323,15 @@ export async function WhyLeadershipView({ locale = DEFAULT_LOCALE }: { locale?: 
           </div>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <Button href={L("/constructs")} variant="primary">
+            <StaticButton href={L("/constructs")} variant="primary">
               {t("Explore the six constructs")}
-            </Button>
-            <Button href={L("/learn")} variant="ghost">
+            </StaticButton>
+            <StaticButton href={L("/learn")} variant="ghost">
               {t("Enter the learning pathway")}
-            </Button>
-            <Button href={L("/programs")} variant="ghost">
+            </StaticButton>
+            <StaticButton href={L("/programs")} variant="ghost">
               {t("View programmes")}
-            </Button>
+            </StaticButton>
           </div>
         </div>
       </section>
@@ -344,9 +356,9 @@ export async function WhyLeadershipView({ locale = DEFAULT_LOCALE }: { locale?: 
             </p>
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button href={L("/book#comprehensive-edition")} variant="ghost">
+            <StaticButton href={L("/book#comprehensive-edition")} variant="ghost">
               {t("About the book")}
-            </Button>
+            </StaticButton>
           </div>
         </div>
       </section>
@@ -364,12 +376,12 @@ export async function WhyLeadershipView({ locale = DEFAULT_LOCALE }: { locale?: 
             {t("The SDGs define")}{" "}<em>{t("what")}</em>{" "}{t("we must achieve. Super-Cube® develops the human capability for")}{" "}<em>{t("how")}</em>{t("—starting with you at the centre, then radiating through teams, organisations, and networks.")}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button href={L("/pricing")} variant="primary">
+            <StaticButton href={L("/pricing")} variant="primary">
               {t("Start a programme")}
-            </Button>
-            <Button href={L("/contact")} variant="ghost">
+            </StaticButton>
+            <StaticButton href={L("/contact")} variant="ghost">
               {t("Talk to us")}
-            </Button>
+            </StaticButton>
           </div>
         </div>
       </section>
@@ -399,23 +411,26 @@ export async function WhyLeadershipView({ locale = DEFAULT_LOCALE }: { locale?: 
           </p>
           <p className="mt-3 text-xs text-muted">
             {t("Also see")}{" "}
-            <Link
+            <StaticLink
               href={L("/research")}
               className="text-ink underline-offset-2 hover:underline"
             >
               {t("Super-Cube® research")}
-            </Link>{" "}
+            </StaticLink>{" "}
             {t("and")}{" "}
-            <Link
+            <StaticLink
               href={L("/the-model")}
               className="text-ink underline-offset-2 hover:underline"
             >
               {t("the model")}
-            </Link>
+            </StaticLink>
             .
           </p>
         </div>
       </section>
+
+      </>) }}
+      />
 
       <CTABanner t={t} L={L} />
     </>
