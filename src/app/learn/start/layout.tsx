@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { WELCOME_REDIRECT_SCRIPT } from "@/lib/lms/welcome-redirect";
 import { learnMetadata } from "@/lib/i18n/lms/meta";
+import { LearnStartFooter } from "@/components/learn/LearnStartFooter";
 
 const META = {
   title: "Start your free baseline",
@@ -25,6 +26,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: WELCOME_REDIRECT_SCRIPT }} />
       </head>
       {children}
+      <LearnStartFooter />
     </>
   );
 }

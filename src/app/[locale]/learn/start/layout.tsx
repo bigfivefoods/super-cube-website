@@ -1,5 +1,6 @@
 import { LmsLocaleData } from "@/components/learn/LmsLocaleData";
 import { LEARN_START_KEYS } from "@/lib/i18n/lms/page-keys";
+import { LearnStartFooter } from "@/components/learn/LearnStartFooter";
 import { WELCOME_REDIRECT_SCRIPT } from "@/lib/lms/welcome-redirect";
 
 export { generateMetadata } from "../../../learn/start/layout";
@@ -20,6 +21,7 @@ export default async function Layout({
       </head>
       <LmsLocaleData locale={locale} keys={LEARN_START_KEYS} />
       {children}
+      <LearnStartFooter locale={locale} />
     </>
   );
 }
