@@ -8,6 +8,7 @@ import { loadLearning } from "@/lib/lms/server/learning";
 import { isInstrumentV2EnabledServer, versionOf, type InstrumentVersion } from "@/lib/lms/instruments";
 import { getProgramme, type ProgrammeId } from "@/lib/programmes";
 import { limitRequest } from "@/lib/server/rate-limit";
+import { checkStartTicket } from "@/lib/lms/server/attempt-timing";
 
 /**
  * Submit an assessment. Scoring happens HERE, never in the browser.
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
   const blocked = await guardianConsentBlock(ctx.admin, ctx.user.id);
   if (blocked) return blocked;
 
-  let body: { phase?: string; programmeId?: string; responses?: Record<string, unknown>; meta?: AttemptMetaInput };
+  let body: { phase?: string; programmeId?: string; responses?: Record<string, unknown>; meta?: AttemptMetaInput & { startTicket?: unknown } };
   try {
     body = await request.json();
   } catch {
@@ -82,12 +83,24 @@ export async function POST(request: Request) {
     }
   }
 
+  // Server-side timing: check the signed start ticket and time the attempt on the
+  // server clock. Never rejects; adds "too_fast" and records the check in meta.
+  const timing = checkStartTicket(body.meta?.startTicket, {
+    userId: ctx.user.id,
+    phase,
+    programmeId,
+    clientDurationMs: parsed.value.durationMs,
+    items: Object.keys(body.responses ?? {}).length,
+  });
+  if (timing.serverTooFast && !parsed.value.flags.includes("too_fast")) parsed.value.flags.push("too_fast");
+
   const saved = await recordAttempt(ctx.admin, {
     userId: ctx.user.id,
     programmeId,
     phase,
     parsed: parsed.value,
     source: "live",
+    timing,
   });
   if (!saved.ok) {
     const locked = /duplicate key|unique/i.test(saved.error);

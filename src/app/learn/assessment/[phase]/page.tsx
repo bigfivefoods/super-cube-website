@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AddToCalendar } from "@/components/learn/AddToCalendar";
 import { formatDateTimeZA, formatDateZA } from "@/lib/datetime";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LearnShell } from "@/components/learn/LearnShell";
 import { LikertQuestion, SjtQuestion } from "@/components/learn/AssessmentItems";
 import {
@@ -54,6 +54,8 @@ export default function AssessmentRunnerPage() {
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [seed, setSeed] = useState<number | null>(null);
+  // Signed server start ticket, so the server can time the attempt on its own clock.
+  const startTicket = useRef<string | null>(null);
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [confirmSame, setConfirmSame] = useState(false);
   const [fromOrientation, setFromOrientation] = useState(false);
@@ -88,6 +90,20 @@ export default function AssessmentRunnerPage() {
     state?.user?.programmeId ||
     "adults") as ProgrammeId;
   const programme = getProgramme(programmeId);
+  useEffect(() => {
+    // Ask the server for a start ticket (signed-in learners only; ignored otherwise).
+    let cancelled = false;
+    startTicket.current = null;
+    fetch(`/api/lms/attempts/start?phase=${encodeURIComponent(phase)}&programmeId=${encodeURIComponent(programmeId)}`, { cache: "no-store" })
+      .then(async (r) => (r.ok ? ((await r.json()) as { ticket?: string | null }).ticket ?? null : null))
+      .then((tk) => {
+        if (!cancelled) startTicket.current = tk;
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [phase, programmeId]);
   // Instrument version: the baseline's version for re-measures; otherwise v1
   // (standard form) unless v2 is switched on for this deployment.
   const preForVersion = state?.attempts.find((a) => a.phase === "pre" && a.programmeId === programmeId);
@@ -200,6 +216,7 @@ export default function AssessmentRunnerPage() {
     const durationMs = startedAt ? Date.now() - Date.parse(startedAt) : undefined;
     const meta = {
       seed: seed ?? undefined,
+      startTicket: startTicket.current ?? undefined,
       durationMs,
       instrument: version,
       locale,
