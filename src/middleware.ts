@@ -32,6 +32,8 @@ const PUBLIC_LEARN_PREFIXES = [
   "/learn/org/lti/guide",
   // Analytics preview shows labelled example data only; no learner or organisation data is read.
   "/learn/preview/analytics",
+  // Cohort scheduling preview shows labelled example data only; no cohort data is read.
+  "/learn/preview/cohorts",
 ];
 const PUBLIC_LEARN_SECTIONS = ["/learn/pulse", "/learn/programmes", "/learn/courses"];
 const PUBLIC_LEARN_EXACT = [
