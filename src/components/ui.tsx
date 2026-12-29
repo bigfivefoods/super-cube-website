@@ -73,8 +73,9 @@ export function Button({
   /** Accessible name when it should say more than the visible text (start with the visible words). */
   ariaLabel?: string;
 }) {
-  const base =
-    "sc-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold tracking-tight sm:w-auto sm:px-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink touch-manipulation";
+  // The shared look lives in globals.css (.sc-btn-base) instead of repeating ~20 utility
+  // classes on every button in the HTML and RSC payload.
+  const base = "sc-btn sc-btn-base";
   const variants = {
     primary: "sc-btn-primary",
     secondary: "sc-btn-primary",

@@ -1175,6 +1175,10 @@ html.dark .accent-text {
     transform 0.2s var(--ease-out),
     box-shadow 0.2s var(--ease-out);
 }
+/* Button component base (src/components/ui.tsx): the same utilities it used to inline. */
+.sc-btn-base {
+  @apply inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold tracking-tight sm:w-auto sm:px-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink touch-manipulation;
+}
 .sc-btn:active {
   transform: scale(0.98);
 }
