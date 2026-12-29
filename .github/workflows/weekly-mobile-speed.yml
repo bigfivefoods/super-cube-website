@@ -1,0 +1,123 @@
+# Weekly mobile speed scores for super-cube.me, without Google's rate-limited PageSpeed Insights API.
+# Runs Lighthouse (mobile preset) on the GitHub runner and writes a summary table to the run page,
+# plus mobile-speed.md / mobile-speed.json as a downloadable artifact for the Monday weekly review.
+#
+# Schedule: Mondays 05:00 UTC = 07:00 SAST, before the 08:00 SAST weekly review.
+# Manual: Actions → "Weekly mobile speed scores" → Run workflow (choose the live site or this branch's build).
+name: Weekly mobile speed scores
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What to test"
+        type: choice
+        options:
+          - live
+          - build
+        default: live
+      base_url:
+        description: "Live site URL (only used when target is live)"
+        type: string
+        default: "https://www.super-cube.me"
+  pull_request:
+    # Only when this workflow or its summary script changes, so ordinary PRs are not slowed down.
+    paths:
+      - ".github/workflows/weekly-mobile-speed.yml"
+      - "scripts/mobile-speed-summary.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-mobile-speed
+  cancel-in-progress: false
+
+jobs:
+  lighthouse:
+    name: Lighthouse mobile scores
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      LIGHTHOUSE_VERSION: "12.8.2"
+      PATHS: "/|/fr|/ar|/learn|/leadership-challenges|/why-leadership"
+      REPORT_DIR: lighthouse-reports
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Decide what to test
+        id: target
+        run: |
+          # Scheduled runs test the live site; pull requests test the branch's own build.
+          TARGET="${{ inputs.target || (github.event_name == 'pull_request' && 'build' || 'live') }}"
+          if [ "$TARGET" = "build" ]; then
+            echo "base_url=http://127.0.0.1:3000" >> "$GITHUB_OUTPUT"
+          else
+            echo "base_url=${{ inputs.base_url || 'https://www.super-cube.me' }}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+
+      - name: Build and start this branch
+        if: steps.target.outputs.target == 'build'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm run start -- -p 3000 > /tmp/app.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:3000/ && exit 0; sleep 1; done
+          echo "app did not start"; tail -50 /tmp/app.log; exit 1
+
+      - name: Install Lighthouse
+        run: npm install -g "lighthouse@${LIGHTHOUSE_VERSION}" --no-audit --no-fund
+
+      - name: Run Lighthouse (mobile) on each page
+        env:
+          BASE_URL: ${{ steps.target.outputs.base_url }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          mkdir -p "$REPORT_DIR"
+          IFS='|' read -ra PAGES <<< "$PATHS"
+          for path in "${PAGES[@]}"; do
+            if [ "$path" = "/" ]; then slug="home"; else slug="$(echo "${path#/}" | tr '/' '_')"; fi
+            url="${BASE_URL%/}${path}"
+            for attempt in 1 2; do
+              echo "Lighthouse (mobile) $url (attempt $attempt)"
+              if lighthouse "$url" \
+                  --quiet \
+                  --only-categories=performance,accessibility,best-practices,seo \
+                  --form-factor=mobile \
+                  --output=json --output=html \
+                  --output-path="$REPORT_DIR/$slug" \
+                  --chrome-flags="--headless=new --no-sandbox --disable-gpu"; then
+                break
+              fi
+              echo "attempt $attempt failed for $url"
+              sleep 5
+            done
+          done
+
+      - name: Write the summary
+        if: always()
+        env:
+          BASE_URL: ${{ steps.target.outputs.base_url }}
+        run: node scripts/mobile-speed-summary.mjs "$REPORT_DIR" "$BASE_URL" "$PATHS"
+
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-speed-scores
+          path: |
+            ${{ env.REPORT_DIR }}/mobile-speed.md
+            ${{ env.REPORT_DIR }}/mobile-speed.json
+            ${{ env.REPORT_DIR }}/*.report.html
+            ${{ env.REPORT_DIR }}/*.report.json
+          retention-days: 60
+          if-no-files-found: warn
